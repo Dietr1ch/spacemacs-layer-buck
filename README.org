@@ -105,28 +105,31 @@ configurable with ~buck-global-prefix~.
 Direct lowercase keys use the DWIM/region behavior of ~buck-mode~; with ~C-u~
 they prompt for package targets and extra flags. Extra Buck2 flags are prompted
 only with ~C-u~. Uppercase prompt variants prompt for explicit selection from
-the package (or a query expression) and add extra flags only with ~C-u~. Target
-prompts list all package targets rather than defaulting to the rule at point;
-test prompts list test targets.
-When point is not inside a rule in a BUCK file, lowercase build/test/run fetch
-the package targets (test targets for test); a sole relevant target is selected
-automatically, while several targets prompt for target(s) without asking for
-extra flags. The package target is used if target discovery fails.
+the package (or a query expression) and add extra flags only with ~C-u~.
+Target prompts are package-wide rather than defaulting to the rule at point,
+and include the package target for build and test, which selects all targets in
+the package; build prompts list all package targets, test prompts list test
+targets, and run prompts list binary targets. Build and test prompts default to
+the package target even if target discovery fails; run prompts omit it.
+When point is not inside a rule in a BUCK file, lowercase build and test use the
+package target directly without prompting, while run selects a sole relevant
+binary target or prompts for target(s) without asking for extra flags. Run
+prompts do not use the package target.
 
-| Local | Global    | Command             | Description                                                                               |
-|-------+-----------+---------------------+-------------------------------------------------------------------------------------------|
-| ~, b~ | ~SPC B b~ | ~buck-build~        | Build the DWIM/region target; ~C-u~ prompts for targets and flags.                        |
-| ~, B~ | ~SPC B B~ | ~buck/build-prompt~ | Prompt for package targets, then build; ~C-u~ also prompts for extra flags.               |
-| ~, t~ | ~SPC B t~ | ~buck-test~         | Test the DWIM/region target; ~C-u~ prompts for targets and flags.                         |
-| ~, T~ | ~SPC B T~ | ~buck/test-prompt~  | Prompt for test targets, then test; ~C-u~ also prompts for extra flags.                   |
-| ~, r~ | ~SPC B r~ | ~buck-run~          | Run the DWIM/region target; prompts for program arguments after =--=.                     |
-| ~, R~ | ~SPC B R~ | ~buck/run-prompt~   | Prompt for a package target and program args; ~C-u~ also prompts for extra flags.         |
-| ~, q~ | ~SPC B q~ | ~buck-query~        | Prompt for a query expression; ~C-u~ prompts for extra flags.                             |
-| ~, d~ | ~SPC B d~ | ~buck-targets~      | List targets in the current package; prefix/region can select another package or pattern. |
-| ~, c~ | ~SPC B c~ | ~buck-clean~        | Run ~buck2 clean~.                                                                        |
-| ~, k~ | ~SPC B k~ | ~buck-kill~         | Kill the Buck2 daemon.                                                                    |
-| ~, l~ | ~SPC B l~ | ~buck-last-command~ | Re-run the last Buck2 invocation.                                                         |
-| ~, ?~ | ~SPC B ?~ | ~buck-dispatch~     | Open the dispatch menu.                                                                   |
+| Local | Global    | Command             | Description                                                                                    |
+|-------+-----------+---------------------+------------------------------------------------------------------------------------------------|
+| ~, b~ | ~SPC B b~ | ~buck-build~        | Build the DWIM/region target; ~C-u~ prompts for targets and flags.                             |
+| ~, B~ | ~SPC B B~ | ~buck/build-prompt~ | Prompt for package targets (default package target), then build; ~C-u~ also prompts for flags. |
+| ~, t~ | ~SPC B t~ | ~buck-test~         | Test the DWIM/region target; ~C-u~ prompts for targets and flags.                              |
+| ~, T~ | ~SPC B T~ | ~buck/test-prompt~  | Prompt for test targets (default package target), then test; ~C-u~ also prompts for flags.     |
+| ~, r~ | ~SPC B r~ | ~buck-run~          | Run the DWIM/region target; prompts for program arguments after =--=.                          |
+| ~, R~ | ~SPC B R~ | ~buck/run-prompt~   | Prompt for a binary target and program args; ~C-u~ also prompts for extra flags.               |
+| ~, q~ | ~SPC B q~ | ~buck-query~        | Prompt for a query expression; ~C-u~ prompts for extra flags.                                  |
+| ~, d~ | ~SPC B d~ | ~buck-targets~      | List targets in the current package; prefix/region can select another package or pattern.      |
+| ~, c~ | ~SPC B c~ | ~buck-clean~        | Run ~buck2 clean~.                                                                             |
+| ~, k~ | ~SPC B k~ | ~buck-kill~         | Kill the Buck2 daemon.                                                                         |
+| ~, l~ | ~SPC B l~ | ~buck-last-command~ | Re-run the last Buck2 invocation.                                                              |
+| ~, ?~ | ~SPC B ?~ | ~buck-dispatch~     | Open the dispatch menu.                                                                        |
 
 Every binding has a ~which-key~ label; the labels include a hint when the
 binding has a ~C-u~ or explicit-prompt behavior.

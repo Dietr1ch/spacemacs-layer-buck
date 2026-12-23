@@ -67,7 +67,7 @@ prompting is controlled separately via `buck--prompt-extra-flags'.")
     (buck-test buck--prompt-prefix)))
 
 (defun buck/run-prompt (&optional prefix)
-  "Prompt for a package target and program args; with PREFIX also prompt for flags."
+  "Prompt for a binary target and program args; with PREFIX also prompt for flags."
   (interactive "P")
   (let ((buck--prompt-extra-flags prefix))
     (buck-run buck--prompt-prefix)))
@@ -92,7 +92,7 @@ prompting is controlled separately via `buck--prompt-extra-flags'.")
    ("T" "Test (prompt test targets; C-u flags)" buck/test-prompt)]
   ["Run and query"
    ("r" "Run (DWIM; prompts program args)" buck-run)
-   ("R" "Run (prompt package target/args; C-u flags)" buck/run-prompt)
+   ("R" "Run (prompt binary targets/args; C-u flags)" buck/run-prompt)
    ("q" "Query (prompt expression)" buck-query)
    ("Q" "Query (prompt expression; C-u flags)" buck/query-with-flags)]
   ["Targets and maintenance"
