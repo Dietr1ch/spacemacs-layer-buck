@@ -31,105 +31,111 @@
 (require 'transient)
 
 (defvar buck-enable-lsp)
-(defvar buck2-executable)
+(defvar buck-executable)
 (defvar lsp-language-id-configuration)
 
-(declare-function buck2-build "buck2-commands" (&optional arg))
-(declare-function buck2-test "buck2-commands" (&optional arg))
-(declare-function buck2-run "buck2-commands" (&optional arg))
-(declare-function buck2-query "buck2-commands" (&optional arg))
-(declare-function buck2-targets "buck2-commands" (&optional arg))
-(declare-function buck2-clean "buck2-commands" (&optional arg))
-(declare-function buck2-kill "buck2-commands" (&optional arg))
-(declare-function buck2-last-command "buck2-commands" (&optional arg))
+(declare-function buck-build "buck-commands" (&optional arg))
+(declare-function buck-test "buck-commands" (&optional arg))
+(declare-function buck-run "buck-commands" (&optional arg))
+(declare-function buck-query "buck-commands" (&optional arg))
+(declare-function buck-targets "buck-commands" (&optional arg))
+(declare-function buck-clean "buck-commands" (&optional arg))
+(declare-function buck-kill "buck-commands" (&optional arg))
+(declare-function buck-last-command "buck-commands" (&optional arg))
 (declare-function lsp-register-client "lsp-mode" (client))
 (declare-function make-lsp-client "lsp-mode" (&rest args))
 (declare-function lsp-stdio-connection "lsp-mode" (command &rest args))
 (declare-function lsp-deferred "lsp-mode" (&optional no-wait))
 
+(defvar buck--prompt-extra-flags)
+
 (defconst buck--prompt-prefix '(4)
   "Raw prefix argument equivalent to one \\[universal-argument].
-The core commands treat any non-nil prefix argument as a request to prompt
-for targets and flags instead of using DWIM/region behavior.")
+Prompt variants use this to force target prompting; extra-flag prompting is
+controlled separately via `buck--prompt-extra-flags'.")
 
-(defun buck/build-prompt ()
-  "Build Buck2 targets, always prompting for targets and extra flags."
-  (interactive)
-  (buck2-build buck--prompt-prefix))
+(defun buck/build-prompt (&optional prefix)
+  "Prompt for build targets; with PREFIX also prompt for extra flags."
+  (interactive "P")
+  (let ((buck--prompt-extra-flags prefix))
+    (buck-build buck--prompt-prefix)))
 
-(defun buck/test-prompt ()
-  "Test Buck2 targets, always prompting for targets and extra flags."
-  (interactive)
-  (buck2-test buck--prompt-prefix))
+(defun buck/test-prompt (&optional prefix)
+  "Prompt for test targets; with PREFIX also prompt for extra flags."
+  (interactive "P")
+  (let ((buck--prompt-extra-flags prefix))
+    (buck-test buck--prompt-prefix)))
 
-(defun buck/run-prompt ()
-  "Run a Buck2 target, always prompting for target, flags, and program args."
-  (interactive)
-  (buck2-run buck--prompt-prefix))
+(defun buck/run-prompt (&optional prefix)
+  "Prompt for a target and program args; with PREFIX also prompt for flags."
+  (interactive "P")
+  (let ((buck--prompt-extra-flags prefix))
+    (buck-run buck--prompt-prefix)))
 
-(defun buck/query-with-flags ()
-  "Run a Buck2 query, prompting for the expression and extra flags."
-  (interactive)
-  (buck2-query buck--prompt-prefix))
+(defun buck/query-with-flags (&optional prefix)
+  "Prompt for a query expression; with PREFIX also prompt for extra flags."
+  (interactive "P")
+  (let ((buck--prompt-extra-flags prefix))
+    (buck-query buck--prompt-prefix)))
 
 (defun buck/targets-prompt ()
   "List Buck2 targets, prompting for a package or target pattern."
   (interactive)
-  (buck2-targets buck--prompt-prefix))
+  (buck-targets buck--prompt-prefix))
 
-(transient-define-prefix buck2-dispatch ()
+(transient-define-prefix buck-dispatch ()
   "Dispatch Buck2 commands."
   ["Build and test"
-   ("b" "Build (DWIM/region; C-u prompts)" buck2-build)
-   ("B" "Build (prompt targets/flags)" buck/build-prompt)
-   ("t" "Test (DWIM/region; C-u prompts)" buck2-test)
-   ("T" "Test (prompt targets/flags)" buck/test-prompt)]
+   ("b" "Build (DWIM/region; C-u prompts)" buck-build)
+   ("B" "Build (prompt targets; C-u flags)" buck/build-prompt)
+   ("t" "Test (DWIM/region; C-u prompts)" buck-test)
+   ("T" "Test (prompt targets; C-u flags)" buck/test-prompt)]
   ["Run and query"
-   ("r" "Run (DWIM; prompts program args)" buck2-run)
-   ("R" "Run (prompt target/flags/args)" buck/run-prompt)
-   ("q" "Query (prompt expression)" buck2-query)
-   ("Q" "Query (prompt expression/flags)" buck/query-with-flags)]
+   ("r" "Run (DWIM; prompts program args)" buck-run)
+   ("R" "Run (prompt target/args; C-u flags)" buck/run-prompt)
+   ("q" "Query (prompt expression)" buck-query)
+   ("Q" "Query (prompt expression; C-u flags)" buck/query-with-flags)]
   ["Targets and maintenance"
-   ("d" "List targets" buck2-targets)
+   ("d" "List targets" buck-targets)
    ("D" "List targets (prompt pattern)" buck/targets-prompt)
-   ("c" "Clean" buck2-clean)
-   ("k" "Kill daemon" buck2-kill)
-   ("l" "Last command" buck2-last-command)])
+   ("c" "Clean" buck-clean)
+   ("k" "Kill daemon" buck-kill)
+   ("l" "Last command" buck-last-command)])
 
-(defun buck//buck2-executable ()
+(defun buck//buck-executable ()
   "Return the resolved Buck2 executable, or nil."
-  (let ((executable (if (and (boundp 'buck2-executable)
-                             (stringp buck2-executable))
-                        buck2-executable
+  (let ((executable (if (and (boundp 'buck-executable)
+                             (stringp buck-executable))
+                        buck-executable
                       "buck2")))
     (executable-find executable)))
 
 (defun buck//register-lsp-client ()
   "Register the Buck2 LSP client with lsp-mode."
   (add-to-list 'lsp-language-id-configuration
-               '(buck2-starlark-mode . "starlark"))
+               '(buck-starlark-mode . "starlark"))
   (lsp-register-client
    (make-lsp-client
     :new-connection
     (lsp-stdio-connection
      (lambda ()
-       (let ((executable (buck//buck2-executable)))
+       (let ((executable (buck//buck-executable)))
          (unless executable
            (error "Cannot find Buck2 executable %S"
-                  (if (and (boundp 'buck2-executable)
-                           (stringp buck2-executable))
-                      buck2-executable
+                  (if (and (boundp 'buck-executable)
+                           (stringp buck-executable))
+                      buck-executable
                     "buck2")))
          (list executable "lsp"))))
     :activation-fn (lambda (_file-name mode)
-                     (and (eq mode 'buck2-starlark-mode)
-                          (buck//buck2-executable)
+                     (and (eq mode 'buck-starlark-mode)
+                          (buck//buck-executable)
                           t))
-    :server-id 'buck2-lsp)))
+    :server-id 'buck-lsp)))
 
 (defun buck//maybe-start-lsp ()
   "Start LSP for the current Buck2 buffer when enabled."
   (when (and buck-enable-lsp
-             (buck//buck2-executable)
+             (buck//buck-executable)
              (fboundp 'lsp-deferred))
     (lsp-deferred)))

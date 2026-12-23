@@ -19,7 +19,7 @@ This layer integrates [[https://github.com/Dietr1ch/buck-mode][buck-mode]] with 
 
 It provides:
 - Starlark and BUCK file editing, Buck2 command execution, diagnostic
-  navigation, and target completion from the ~buck2-mode~ package.
+  navigation, and target completion from the ~buck-mode~ package.
 - Discoverable local and global leader bindings with ~which-key~ labels.
 - A ~transient~ command dispatch menu.
 - Optional LSP support using ~buck2 lsp~ when Spacemacs's ~lsp~ layer is
@@ -49,8 +49,12 @@ Then enable the layer in ~dotspacemacs-configuration-layers~:
                       buck-enable-lsp t)))
 #+end_src
 
-On first startup Spacemacs installs the ~buck2-mode~ package from
+On first startup Spacemacs installs the ~buck-mode~ package from
 [[https://github.com/Dietr1ch/buck-mode][Dietr1ch/buck-mode]] via Quelpa.
+After updating, use ~M-x buck-mode-version~ to confirm the loaded package version
+and library file.
+If you previously installed the ~buck2-mode~ package, remove it before
+restarting so its autoloads do not compete with ~buck-mode~.
 
 ** Dependencies
 - Emacs 30.1 or newer.
@@ -66,12 +70,12 @@ To use a local ~buck-mode~ checkout instead of the GitHub package, set
 BUCK_MODE_LOCAL_REPO=~/Projects/buck-mode emacs
 #+end_src
 
-The layer then uses a local ~file~ recipe for ~buck2-mode~.
+The layer then uses a local ~file~ recipe for ~buck-mode~.
 
 ** Optional LSP
 When the ~lsp~ layer is enabled and ~buck-enable-lsp~ is non-nil, the layer
-registers ~buck2 lsp~ for ~buck2-starlark-mode~ and starts it in Buck2
-buffers. It uses ~buck2-executable~ from ~buck2-mode~.
+registers ~buck2 lsp~ for ~buck-starlark-mode~ and starts it in Buck2
+buffers. It uses ~buck-executable~ from ~buck-mode~.
 
 The layer does not declare ~lsp-mode~ or any other package as a dependency.
 If the ~lsp~ layer is disabled or ~buck2~ is unavailable, LSP is skipped and
@@ -85,9 +89,9 @@ the rest of the layer still works.
 | ~buck-global-prefix~      | ~"SPC B"~ | Global leader prefix for Buck2 commands.                 |
 | ~buck-enable-lsp~         | ~t~       | Start ~buck2 lsp~ when the ~lsp~ layer is enabled.       |
 
-Core customization variables such as ~buck2-executable~, ~buck2-extra-args~,
-~buck2-dwim-enabled~, ~buck2-target-cache-ttl~, and ~buck2-command-timeout~
-remain in ~buck2-mode~. See the
+Core customization variables such as ~buck-executable~, ~buck-extra-args~,
+~buck-dwim-enabled~, ~buck-target-cache-ttl~, and ~buck-command-timeout~
+remain in ~buck-mode~. See the
 [[https://github.com/Dietr1ch/buck-mode/blob/master/README.org][buck-mode README]]
 for details.
 
@@ -97,42 +101,44 @@ Local bindings follow Spacemacs's major-mode leader; the default shortcut is ~,~
 and ~SPC m~ also works. The global prefix is ~SPC B~ by default and is
 configurable with ~buck-global-prefix~.
 
-Direct lowercase keys use the DWIM/region behavior of ~buck2-mode~. Uppercase
-keys always prompt for the explicit arguments. With ~C-u~ on a lowercase
-binding, the core command prompts for targets and extra flags.
+Direct lowercase keys use the DWIM/region behavior of ~buck-mode~; with ~C-u~
+they prompt for targets and extra flags. Extra Buck2 flags are prompted only
+with ~C-u~. Uppercase prompt variants prompt for explicit target selection (or
+a query expression) and add extra flags only with ~C-u~.
 When point is not inside a rule in a BUCK file, lowercase build/test/run fetch
 the package targets; a sole target is selected automatically, while several
 targets prompt for target(s) without asking for extra flags. The package target
 is used if target discovery fails.
 
-| Local | Global    | Command              | Description                                                                               |
-|-------+-----------+----------------------+-------------------------------------------------------------------------------------------|
-| ~, b~ | ~SPC B b~ | ~buck2-build~        | Build the DWIM/region target; ~C-u~ prompts for targets and flags.                        |
-| ~, B~ | ~SPC B B~ | ~buck/build-prompt~  | Prompt for targets and extra flags, then build.                                           |
-| ~, t~ | ~SPC B t~ | ~buck2-test~         | Test the DWIM/region target; ~C-u~ prompts for targets and flags.                         |
-| ~, T~ | ~SPC B T~ | ~buck/test-prompt~   | Prompt for targets and extra flags, then test.                                            |
-| ~, r~ | ~SPC B r~ | ~buck2-run~          | Run the DWIM/region target; prompts for program arguments after =--=.                     |
-| ~, R~ | ~SPC B R~ | ~buck/run-prompt~    | Prompt for target, extra flags, and program arguments.                                    |
-| ~, q~ | ~SPC B q~ | ~buck2-query~        | Prompt for a query expression; ~C-u~ prompts for extra flags.                             |
-| ~, d~ | ~SPC B d~ | ~buck2-targets~      | List targets in the current package; prefix/region can select another package or pattern. |
-| ~, c~ | ~SPC B c~ | ~buck2-clean~        | Run ~buck2 clean~.                                                                        |
-| ~, k~ | ~SPC B k~ | ~buck2-kill~         | Kill the Buck2 daemon.                                                                    |
-| ~, l~ | ~SPC B l~ | ~buck2-last-command~ | Re-run the last Buck2 invocation.                                                         |
-| ~, ?~ | ~SPC B ?~ | ~buck2-dispatch~     | Open the dispatch menu.                                                                   |
+| Local | Global    | Command             | Description                                                                               |
+|-------+-----------+---------------------+-------------------------------------------------------------------------------------------|
+| ~, b~ | ~SPC B b~ | ~buck-build~        | Build the DWIM/region target; ~C-u~ prompts for targets and flags.                        |
+| ~, B~ | ~SPC B B~ | ~buck/build-prompt~ | Prompt for targets, then build; ~C-u~ also prompts for extra flags.                       |
+| ~, t~ | ~SPC B t~ | ~buck-test~         | Test the DWIM/region target; ~C-u~ prompts for targets and flags.                         |
+| ~, T~ | ~SPC B T~ | ~buck/test-prompt~  | Prompt for targets, then test; ~C-u~ also prompts for extra flags.                        |
+| ~, r~ | ~SPC B r~ | ~buck-run~          | Run the DWIM/region target; prompts for program arguments after =--=.                     |
+| ~, R~ | ~SPC B R~ | ~buck/run-prompt~   | Prompt for target and program arguments; ~C-u~ also prompts for extra flags.              |
+| ~, q~ | ~SPC B q~ | ~buck-query~        | Prompt for a query expression; ~C-u~ prompts for extra flags.                             |
+| ~, d~ | ~SPC B d~ | ~buck-targets~      | List targets in the current package; prefix/region can select another package or pattern. |
+| ~, c~ | ~SPC B c~ | ~buck-clean~        | Run ~buck2 clean~.                                                                        |
+| ~, k~ | ~SPC B k~ | ~buck-kill~         | Kill the Buck2 daemon.                                                                    |
+| ~, l~ | ~SPC B l~ | ~buck-last-command~ | Re-run the last Buck2 invocation.                                                         |
+| ~, ?~ | ~SPC B ?~ | ~buck-dispatch~     | Open the dispatch menu.                                                                   |
 
 Every binding has a ~which-key~ label; the labels include a hint when the
 binding has a ~C-u~ or explicit-prompt behavior.
 
 ** Dispatch menu
-~buck2-dispatch~ opens a ~transient~ menu with the same commands:
+~buck-dispatch~ opens a ~transient~ menu with the same commands:
 
 - Build and test: DWIM and prompt variants.
-- Run and query: DWIM run, prompt run, query, and query with flags.
+- Run and query: DWIM run, prompt run, and query prompts.
 - Targets and maintenance: list targets, prompt for a target pattern, clean,
   kill, and last command.
 
-The prompt variants expose the same target, flag, and program-argument prompts
-as the direct bindings.
+The prompt variants make target selection (and run program arguments) explicit;
+they prompt for extra flags only when ~C-u~ is supplied, matching the direct
+bindings.
 
 * Related
 - [[https://github.com/Dietr1ch/buck-mode][buck-mode]]

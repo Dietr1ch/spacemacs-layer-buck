@@ -42,42 +42,42 @@
 (declare-function buck/run-prompt "funcs" ())
 (declare-function buck/targets-prompt "funcs" ())
 (declare-function buck/test-prompt "funcs" ())
-(declare-function buck2-dispatch "funcs" ())
+(declare-function buck-dispatch "funcs" ())
 (declare-function evil-global-set-key "evil" (state key def))
 (declare-function spacemacs/set-leader-keys-for-major-mode
                   "core-keybindings" (mode key def &rest bindings))
 
 (defconst buck--key-bindings
-  '(("b" . buck2-build)
+  '(("b" . buck-build)
     ("B" . buck/build-prompt)
-    ("t" . buck2-test)
+    ("t" . buck-test)
     ("T" . buck/test-prompt)
-    ("r" . buck2-run)
+    ("r" . buck-run)
     ("R" . buck/run-prompt)
-    ("q" . buck2-query)
-    ("d" . buck2-targets)
-    ("c" . buck2-clean)
-    ("k" . buck2-kill)
-    ("l" . buck2-last-command)
-    ("?" . buck2-dispatch))
+    ("q" . buck-query)
+    ("d" . buck-targets)
+    ("c" . buck-clean)
+    ("k" . buck-kill)
+    ("l" . buck-last-command)
+    ("?" . buck-dispatch))
   "Bindings for Buck2 commands under the local and global prefixes.")
 
 (defconst buck--key-labels
-  '(("b" . "buck2-build (DWIM/region; C-u prompts)")
-    ("B" . "buck2-build (prompt targets + flags)")
-    ("t" . "buck2-test (DWIM/region; C-u prompts)")
-    ("T" . "buck2-test (prompt targets + flags)")
-    ("r" . "buck2-run (DWIM; prompts program args)")
-    ("R" . "buck2-run (prompt target + flags + args)")
-    ("q" . "buck2-query (prompt expression)")
-    ("d" . "buck2-targets (list targets)")
-    ("c" . "buck2-clean")
-    ("k" . "buck2-kill")
-    ("l" . "buck2-last-command")
-    ("?" . "buck2-dispatch (menu)"))
+  '(("b" . "buck-build (DWIM/region; C-u prompts)")
+    ("B" . "buck-build (prompt targets; C-u flags)")
+    ("t" . "buck-test (DWIM/region; C-u prompts)")
+    ("T" . "buck-test (prompt targets; C-u flags)")
+    ("r" . "buck-run (DWIM; prompts program args)")
+    ("R" . "buck-run (prompt target/args; C-u flags)")
+    ("q" . "buck-query (prompt expression; C-u flags)")
+    ("d" . "buck-targets (list targets)")
+    ("c" . "buck-clean")
+    ("k" . "buck-kill")
+    ("l" . "buck-last-command")
+    ("?" . "buck-dispatch (menu)"))
   "Which-key labels for Buck2 commands.")
 
-(defvar buck-command-map
+(defvar buck--command-map
   (let ((map (make-sparse-keymap)))
     (dolist (binding buck--key-bindings)
       (define-key map (kbd (car binding)) (cdr binding)))
@@ -90,12 +90,12 @@
           buck--key-labels))
 
 (defun buck//install-local-keys ()
-  "Install Buck2 leader keys for `buck2-starlark-mode'."
+  "Install Buck2 leader keys for `buck-starlark-mode'."
   (dolist (binding buck--key-bindings)
     (spacemacs/set-leader-keys-for-major-mode
-     'buck2-starlark-mode (car binding) (cdr binding)))
+     'buck-starlark-mode (car binding) (cdr binding)))
   (apply #'which-key-add-major-mode-key-based-replacements
-         'buck2-starlark-mode
+         'buck-starlark-mode
          (buck//key-label-args)))
 
 (defun buck//key-prefix-p (prefix keys)
@@ -122,16 +122,16 @@
                (> (length prefix) (length leader))
                (buck//key-prefix-p leader prefix))
           (let ((suffix (seq-drop prefix (length leader))))
-            (define-key spacemacs-default-map suffix buck-command-map)
+            (define-key spacemacs-default-map suffix buck--command-map)
             (which-key-add-keymap-based-replacements
-              spacemacs-default-map (key-description suffix) "buck2")))
+              spacemacs-default-map (key-description suffix) "buck")))
          ((and emacs-leader
                (> (length prefix) (length emacs-leader))
                (buck//key-prefix-p emacs-leader prefix))
           (let ((suffix (seq-drop prefix (length emacs-leader))))
-            (define-key spacemacs-default-map suffix buck-command-map)
+            (define-key spacemacs-default-map suffix buck--command-map)
             (which-key-add-keymap-based-replacements
-              spacemacs-default-map (key-description suffix) "buck2")))
+              spacemacs-default-map (key-description suffix) "buck")))
          ((or (and leader (equal prefix leader))
               (and emacs-leader (equal prefix emacs-leader)))
           (display-warning
@@ -139,19 +139,19 @@
            "`buck-global-prefix' must include at least one key after the leader."
            :warning))
          (t
-          (global-set-key prefix buck-command-map)
+          (global-set-key prefix buck--command-map)
           (with-eval-after-load 'evil
             (dolist (state '(normal motion visual evilified))
-              (evil-global-set-key state prefix buck-command-map)))
+              (evil-global-set-key state prefix buck--command-map)))
           (which-key-add-key-based-replacements
-            (key-description prefix) "buck2")))))))
+            (key-description prefix) "buck")))))))
 
 (when buck-enable-local-keys
-  (with-eval-after-load 'buck2-starlark-mode
+  (with-eval-after-load 'buck-starlark-mode
     (buck//install-local-keys)))
 
 (when buck-enable-global-keys
   (apply #'which-key-add-keymap-based-replacements
-         buck-command-map
+         buck--command-map
          (buck//key-label-args))
   (buck//install-global-keys))

@@ -35,13 +35,13 @@
     '(recipe :fetcher github
              :repo "Dietr1ch/buck-mode"
              :files ("*.el")))
-  "Quelpa recipe for the buck2-mode package.
+  "Quelpa recipe for the buck-mode package.
 Set BUCK_MODE_LOCAL_REPO to a local buck-mode checkout for development.")
 
 (defconst buck-packages
-  `((buck2-mode :location ,buck--package-recipe)))
+  `((buck-mode :location ,buck--package-recipe)))
 
-(defun buck/init-buck2-mode ()
-  "Initialize the buck2-mode package."
-  (use-package buck2-mode
+(defun buck/init-buck-mode ()
+  "Initialize the buck-mode package."
+  (use-package buck-mode
     :defer t))

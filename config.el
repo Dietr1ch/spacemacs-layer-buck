@@ -48,12 +48,12 @@ prefix.")
   "When non-nil, start `buck2 lsp' when the Spacemacs lsp layer is enabled.")
 
 ;; Auto-mode associations for BUCK/Starlark files are provided by the
-;; buck2-mode package.  Keep the minor mode enabled after the major mode.
-(add-hook 'buck2-starlark-mode-hook #'buck2-mode)
+;; buck-mode package.  Keep the minor mode enabled after the major mode.
+(add-hook 'buck-starlark-mode-hook #'buck-mode)
 
 (when (and buck-enable-lsp
            (fboundp 'configuration-layer/layer-used-p)
            (configuration-layer/layer-used-p 'lsp))
-  (add-hook 'buck2-starlark-mode-hook #'buck//maybe-start-lsp 90)
+  (add-hook 'buck-starlark-mode-hook #'buck//maybe-start-lsp 90)
   (with-eval-after-load 'lsp-mode
     (buck//register-lsp-client)))
