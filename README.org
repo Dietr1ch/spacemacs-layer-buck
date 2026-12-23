@@ -51,8 +51,9 @@ Then enable the layer in ~dotspacemacs-configuration-layers~:
 
 On first startup Spacemacs installs the ~buck-mode~ package from
 [[https://github.com/Dietr1ch/buck-mode][Dietr1ch/buck-mode]] via Quelpa.
-After updating, use ~M-x buck-mode-version~ to confirm the loaded package version
-and library file.
+After updating, use ~M-x buck-mode-version~ to confirm the loaded version and
+library file. It shows the source ~Version~ header first and the installed
+package-manager version when it differs.
 If you previously installed the ~buck2-mode~ package, remove it before
 restarting so its autoloads do not compete with ~buck-mode~.
 
