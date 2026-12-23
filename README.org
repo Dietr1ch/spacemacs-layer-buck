@@ -100,6 +100,10 @@ configurable with ~buck-global-prefix~.
 Direct lowercase keys use the DWIM/region behavior of ~buck2-mode~. Uppercase
 keys always prompt for the explicit arguments. With ~C-u~ on a lowercase
 binding, the core command prompts for targets and extra flags.
+When point is not inside a rule in a BUCK file, lowercase build/test/run fetch
+the package targets; a sole target is selected automatically, while several
+targets prompt for target(s) without asking for extra flags. The package target
+is used if target discovery fails.
 
 | Local | Global    | Command              | Description                                                                               |
 |-------+-----------+----------------------+-------------------------------------------------------------------------------------------|
