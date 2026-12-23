@@ -51,11 +51,11 @@
 
 (defconst buck--prompt-prefix '(4)
   "Raw prefix argument equivalent to one \\[universal-argument].
-Prompt variants use this to force target prompting; extra-flag prompting is
-controlled separately via `buck--prompt-extra-flags'.")
+Prompt variants use this to force package-target prompting; extra-flag
+prompting is controlled separately via `buck--prompt-extra-flags'.")
 
 (defun buck/build-prompt (&optional prefix)
-  "Prompt for build targets; with PREFIX also prompt for extra flags."
+  "Prompt for package build targets; with PREFIX also prompt for extra flags."
   (interactive "P")
   (let ((buck--prompt-extra-flags prefix))
     (buck-build buck--prompt-prefix)))
@@ -67,7 +67,7 @@ controlled separately via `buck--prompt-extra-flags'.")
     (buck-test buck--prompt-prefix)))
 
 (defun buck/run-prompt (&optional prefix)
-  "Prompt for a target and program args; with PREFIX also prompt for flags."
+  "Prompt for a package target and program args; with PREFIX also prompt for flags."
   (interactive "P")
   (let ((buck--prompt-extra-flags prefix))
     (buck-run buck--prompt-prefix)))
@@ -87,12 +87,12 @@ controlled separately via `buck--prompt-extra-flags'.")
   "Dispatch Buck2 commands."
   ["Build and test"
    ("b" "Build (DWIM/region; C-u prompts)" buck-build)
-   ("B" "Build (prompt targets; C-u flags)" buck/build-prompt)
+   ("B" "Build (prompt package targets; C-u flags)" buck/build-prompt)
    ("t" "Test (DWIM/region; C-u prompts)" buck-test)
-   ("T" "Test (prompt targets; C-u flags)" buck/test-prompt)]
+   ("T" "Test (prompt test targets; C-u flags)" buck/test-prompt)]
   ["Run and query"
    ("r" "Run (DWIM; prompts program args)" buck-run)
-   ("R" "Run (prompt target/args; C-u flags)" buck/run-prompt)
+   ("R" "Run (prompt package target/args; C-u flags)" buck/run-prompt)
    ("q" "Query (prompt expression)" buck-query)
    ("Q" "Query (prompt expression; C-u flags)" buck/query-with-flags)]
   ["Targets and maintenance"

@@ -64,11 +64,11 @@
 
 (defconst buck--key-labels
   '(("b" . "buck-build (DWIM/region; C-u prompts)")
-    ("B" . "buck-build (prompt targets; C-u flags)")
+    ("B" . "buck-build (prompt package targets; C-u flags)")
     ("t" . "buck-test (DWIM/region; C-u prompts)")
-    ("T" . "buck-test (prompt targets; C-u flags)")
+    ("T" . "buck-test (prompt test targets; C-u flags)")
     ("r" . "buck-run (DWIM; prompts program args)")
-    ("R" . "buck-run (prompt target/args; C-u flags)")
+    ("R" . "buck-run (prompt package target/args; C-u flags)")
     ("q" . "buck-query (prompt expression; C-u flags)")
     ("d" . "buck-targets (list targets)")
     ("c" . "buck-clean")
