@@ -91,7 +91,7 @@ prompting is controlled separately via `buck--prompt-extra-flags'.")
    ("t" "Test (DWIM/region; C-u prompts)" buck-test)
    ("T" "Test (prompt test targets; C-u flags)" buck/test-prompt)]
   ["Run and query"
-   ("r" "Run (DWIM; prompts program args)" buck-run)
+   ("r" "Run (DWIM/region; C-u prompts args)" buck-run)
    ("R" "Run (prompt binary targets/args; C-u flags)" buck/run-prompt)
    ("q" "Query (prompt expression)" buck-query)
    ("Q" "Query (prompt expression; C-u flags)" buck/query-with-flags)]
