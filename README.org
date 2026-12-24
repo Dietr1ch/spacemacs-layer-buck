@@ -91,8 +91,7 @@ the rest of the layer still works.
 | ~buck-enable-lsp~         | ~t~       | Start ~buck2 lsp~ when the ~lsp~ layer is enabled.       |
 
 Core customization variables such as ~buck-executable~, ~buck-extra-args~,
-~buck-dwim-enabled~, ~buck-target-cache-ttl~, and ~buck-command-timeout~
-remain in ~buck-mode~. See the
+~buck-dwim-enabled~, and ~buck-command-timeout~ remain in ~buck-mode~. See the
 [[https://github.com/Dietr1ch/buck-mode/blob/master/README.org][buck-mode README]]
 for details.
 
